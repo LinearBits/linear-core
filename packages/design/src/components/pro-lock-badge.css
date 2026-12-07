@@ -1,0 +1,27 @@
+/* Same corner and offset as the memory-room chip's lock. */
+.pro-lock-host {
+  position: relative;
+}
+
+.pro-lock-badge {
+  position: absolute;
+  right: -0.12rem;
+  bottom: -0.12rem;
+  z-index: 1;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
+/* Pinned to a bare icon rather than a tile: hang a little further off its corner. */
+.pro-lock-glyph {
+  --pro-lock-size: 0.62rem;
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+}
+
+.pro-lock-glyph > .pro-lock-badge {
+  right: -0.3rem;
+  bottom: -0.26rem;
+}

@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a bug or contract regression in a LinearBits Core package.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which package is affected?
+      options:
+        - "@linearbits/design"
+        - "@linearbits/shared"
+        - "@linearbits/realtime"
+        - "@linearbits/sdk"
+        - "@linearbits/credentials-contracts"
+        - "@linearbits/arch-tools"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug, expected behavior, and minimal reproduction.
+    validations:
+      required: true

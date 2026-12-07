@@ -1,0 +1,74 @@
+{
+  "name": "@linearbits/sdk",
+  "version": "1.0.1",
+  "description": "Unified TypeScript platform SDK for LinearBits modules, suites, tools, and apps.",
+  "license": "MIT",
+  "author": "Ahmed Abdelmaaboud",
+  "homepage": "https://github.com/LinearBits/linear-core/tree/main/packages/sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinearBits/linear-core.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/LinearBits/linear-core/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "linearPad": {
+    "pack": false
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./addon": {
+      "types": "./dist/addon.d.ts",
+      "import": "./dist/addon.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js"
+    },
+    "./ui": {
+      "types": "./dist/ui.d.ts",
+      "import": "./dist/ui.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "npm run typecheck",
+    "test": "vitest run",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node ../../scripts/add-import-extensions.mjs dist",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@linearbits/design": ">=1.0.0",
+    "lucide-react": "^0.456.0",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0"
+  },
+  "linearbits": {
+    "kind": "lib",
+    "pack": false
+  }
+}

@@ -1,0 +1,303 @@
+/**
+ * Feedback widget tokens and the floating trigger. This sheet loads with the
+ * launcher on every page; the dialogs' far larger feedback.css loads with them.
+ *
+ * Every colour resolves through the host app's design tokens (--surface, --text,
+ * --accent, …) with a literal fallback, so the widget inherits Pad, Jobs, Games,
+ * Company and Admin themes without any per-app configuration — and still renders
+ * correctly if it is ever mounted somewhere that has no token layer at all.
+ */
+
+.lb-fb {
+  --lb-fb-surface: var(--surface, #ffffff);
+  /*
+   * Focus rings ride the TEXT colour, not the accent. The brand mint measures
+   * 1.5:1 against the light panel and 2.4:1 against the dark one — both under
+   * the 3:1 that WCAG 1.4.11 asks of a focus indicator — whereas text-on-surface
+   * is high-contrast in every theme by construction. The accent survives as the
+   * soft halo underneath, which is where it was doing the aesthetic work anyway.
+   */
+  --lb-fb-focus: var(--lb-fb-text);
+  --lb-fb-focus-halo: 0 0 0 4px color-mix(in srgb, var(--accent, #10b981) 22%, transparent);
+  --lb-fb-surface-2: var(--surface-2, #f4f4f5);
+  --lb-fb-border: var(--border, #e4e4e7);
+  --lb-fb-text: var(--text, #18181b);
+  --lb-fb-text-2: var(--text-2, #3f3f46);
+  --lb-fb-text-3: var(--text-3, #71717a);
+  --lb-fb-accent: var(--accent, #10b981);
+  --lb-fb-accent-contrast: var(--accent-contrast, #0b1f17);
+  --lb-fb-bad: var(--bad, #dc2626);
+  --lb-fb-good: var(--good, #059669);
+  --lb-fb-warn: var(--warn, #d97706);
+  --lb-fb-radius: var(--radius-lg, 16px);
+  --lb-fb-radius-sm: var(--radius-sm, 10px);
+  --lb-fb-shadow: var(--shadow-xl, 0 24px 60px -12px rgb(0 0 0 / 35%));
+  --lb-fb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* ---------------------------------------------------------------- launcher */
+
+.lb-fb-launcher {
+  position: fixed;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  /* Square at rest: 9 + 16px icon + 9, plus the 1px border, is the old pill's 36px height. */
+  padding: 9px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 999px;
+  background: var(--lb-fb-surface);
+  color: var(--lb-fb-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-md, 0 8px 24px -8px rgb(0 0 0 / 28%));
+  transition:
+    transform 0.24s var(--lb-fb-ease),
+    padding 0.24s var(--lb-fb-ease),
+    gap 0.24s var(--lb-fb-ease),
+    border-color 0.24s var(--lb-fb-ease),
+    color 0.24s var(--lb-fb-ease),
+    box-shadow 0.24s var(--lb-fb-ease);
+}
+
+.lb-fb-launcher[data-placement='middle-right'] {
+  top: 50%;
+  right: max(18px, env(safe-area-inset-right));
+  transform: translateY(-50%);
+}
+
+/* Icon stays in the corner; the label grows inward so the glyph does not slide. */
+.lb-fb-launcher[data-placement='bottom-right'],
+.lb-fb-launcher[data-placement='middle-right'] {
+  flex-direction: row-reverse;
+}
+
+.lb-fb-launcher[data-placement='bottom-right'] {
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.lb-fb-launcher[data-placement='bottom-left'] {
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+/* Icon-only trigger: the label is not rendered at all. Its name lives in
+   aria-label and the tooltip, and hover does not open a word. */
+.lb-fb-launcher[data-compact='true'] {
+  gap: 0;
+  padding: 11px;
+}
+
+/* Rest is the icon. Hover and keyboard focus open the label into the old pill.
+   Touch never gets a sticky hover-open; a keyboard still does, via :focus-visible. */
+@media (min-width: 641px) {
+  @media (hover: hover) {
+    .lb-fb-launcher:hover:not([data-compact='true']) {
+      gap: 7px;
+      padding: 9px 14px 9px 12px;
+    }
+
+    .lb-fb-launcher[data-placement='bottom-right']:hover:not([data-compact='true']),
+    .lb-fb-launcher[data-placement='middle-right']:hover:not([data-compact='true']) {
+      padding: 9px 12px 9px 14px;
+    }
+
+    .lb-fb-launcher:hover:not([data-compact='true']) .lb-fb-launcher__label {
+      grid-template-columns: 1fr;
+      opacity: 1;
+    }
+  }
+
+  .lb-fb-launcher:focus-visible:not([data-compact='true']) {
+    gap: 7px;
+    padding: 9px 14px 9px 12px;
+  }
+
+  .lb-fb-launcher[data-placement='bottom-right']:focus-visible:not([data-compact='true']),
+  .lb-fb-launcher[data-placement='middle-right']:focus-visible:not([data-compact='true']) {
+    padding: 9px 12px 9px 14px;
+  }
+
+  .lb-fb-launcher:focus-visible:not([data-compact='true']) .lb-fb-launcher__label {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+}
+
+.lb-fb-launcher:hover {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 55%, transparent);
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-launcher:not([data-placement='middle-right']):hover {
+  transform: translateY(-2px);
+}
+
+.lb-fb-launcher[data-placement='middle-right']:is(:hover, :focus-visible) {
+  transform: translateY(-50%) translateX(-4px);
+}
+
+.lb-fb-launcher:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 3px;
+}
+
+/* The operator trigger opens a triage form, not a message box. It carries the
+   accent so a staff surface is distinguishable at a glance from the pill every
+   reader sees — quietly, because it sits over the product all day. */
+.lb-fb-launcher[data-operator='true'] {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 45%, var(--lb-fb-border));
+}
+
+.lb-fb-launcher[data-operator='true'] .lb-fb-launcher__icon {
+  color: var(--lb-fb-accent);
+}
+
+.lb-fb-launcher__label {
+  display: grid;
+  grid-template-columns: 0fr;
+  min-width: 0;
+  opacity: 0;
+  white-space: nowrap;
+  transition:
+    grid-template-columns 0.24s var(--lb-fb-ease),
+    opacity 0.2s var(--lb-fb-ease);
+}
+
+.lb-fb-launcher__label > span {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.lb-fb-launcher__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--lb-fb-accent);
+}
+
+/* Below the tap-target breakpoint the label stays dropped: hover is unreliable
+   and the icon is the whole control. */
+@media (max-width: 640px) {
+  .lb-fb-launcher {
+    gap: 0;
+    padding: 11px;
+  }
+
+  .lb-fb-launcher__label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-fb-launcher,
+  .lb-fb-launcher__label {
+    transition: none;
+  }
+
+  .lb-fb-launcher:hover {
+    transform: none;
+  }
+
+  .lb-fb-launcher[data-placement='middle-right'],
+  .lb-fb-launcher[data-placement='middle-right']:hover,
+  .lb-fb-launcher[data-placement='middle-right']:focus-visible {
+    transform: translateY(-50%);
+  }
+}
+
+/* ------------------------------------------------------------- inline prompt */
+
+/* The "Was this helpful?" row under content (FeedbackPrompt). Lives in this
+   sheet rather than its own so the barrel gains no new stylesheet side effect. */
+
+.lb-fb-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 20px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: var(--lb-fb-radius-sm);
+  background: color-mix(in srgb, var(--lb-fb-surface-2) 55%, transparent);
+  color: var(--lb-fb-text-2);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.lb-fb-prompt__label {
+  font-weight: 600;
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-prompt__votes {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lb-fb-prompt__vote {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 999px;
+  background: var(--lb-fb-surface);
+  color: var(--lb-fb-text-2);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    border-color 0.16s var(--lb-fb-ease),
+    color 0.16s var(--lb-fb-ease),
+    background 0.16s var(--lb-fb-ease);
+}
+
+.lb-fb-prompt__vote:hover {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 55%, transparent);
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-prompt__vote[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--lb-fb-accent) 12%, var(--lb-fb-surface));
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-prompt__report {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lb-fb-prompt__report:hover {
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-prompt__vote:focus-visible,
+.lb-fb-prompt__report:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-fb-prompt__vote {
+    transition: none;
+  }
+}

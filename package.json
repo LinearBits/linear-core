@@ -1,0 +1,55 @@
+{
+  "name": "linear-core",
+  "private": true,
+  "version": "1.0.0",
+  "author": "Ahmed Abdelmaaboud",
+  "license": "MIT",
+  "description": "MIT-licensed foundational platform libraries, SDK, contracts, and architecture tooling monorepo for LinearBits: Design, Shared, Realtime, SDK, Credentials Contracts, and Arch Tools.",
+  "homepage": "https://github.com/LinearBits/linear-core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinearBits/linear-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LinearBits/linear-core/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "scripts": {
+    "clean": "npm run clean --workspaces --if-present",
+    "arch": "node scripts/check-arch.mjs",
+    "typecheck": "npm run build -w @linearbits/design && npm run typecheck --workspaces --if-present",
+    "lint": "npm run typecheck",
+    "build": "node scripts/build-packages.mjs",
+    "test:monorepo": "node --test test/*.test.mjs",
+    "test": "npm run build -w @linearbits/design && npm run test:monorepo && npm test --workspaces",
+    "pages:build": "node scripts/preview-hub.mjs build",
+    "preview": "node scripts/preview-hub.mjs preview",
+    "pack:tarballs": "node scripts/pack-tarballs.mjs",
+    "check": "npm run arch && npm run typecheck && npm test && npm run build && npm run pages:build"
+  },
+  "devDependencies": {
+    "@radix-ui/react-slot": "^1.3.3",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dompurify": "3.4.17",
+    "happy-dom": "20.14.5",
+    "lucide-react": "^0.456.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.1",
+    "typescript": "^5.6.3",
+    "vite": "^8.1.3",
+    "vitest": "^4.1.11"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "@linearbits/design",
+  "version": "1.0.1",
+  "description": "Token-bound React UI primitives, typography scales, accessible focus/popover hooks, and design tokens.",
+  "license": "MIT",
+  "author": "Ahmed Abdelmaaboud",
+  "homepage": "https://github.com/LinearBits/linear-core/tree/main/packages/design#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinearBits/linear-core.git",
+    "directory": "packages/design"
+  },
+  "bugs": {
+    "url": "https://github.com/LinearBits/linear-core/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./ui/*": {
+      "types": "./dist/ui/*.d.ts",
+      "import": "./dist/ui/*.js"
+    },
+    "./components/*.css": "./dist/components/*.css",
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "npm run typecheck",
+    "test": "vitest run",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node ../../scripts/add-import-extensions.mjs dist && node -e \"const fs=require('node:fs');for(const f of ['ml-badge.css','pro-lock-badge.css','tooltip.css'])fs.copyFileSync('src/components/'+f,'dist/components/'+f)\"",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@radix-ui/react-slot": "^1.3.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dompurify": "^3.0.0",
+    "lucide-react": "^0.456.0",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "tailwind-merge": "^3.0.0"
+  },
+  "linearbits": {
+    "kind": "lib",
+    "pack": false
+  }
+}

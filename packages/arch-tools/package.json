@@ -1,0 +1,51 @@
+{
+  "name": "@linearbits/arch-tools",
+  "version": "1.0.1",
+  "description": "Zero-dependency architecture boundary gates, layer-order cycle detector, module-isolation validator, and open-source export proof toolkit.",
+  "license": "MIT",
+  "author": "Ahmed Abdelmaaboud",
+  "homepage": "https://github.com/LinearBits/linear-core/tree/main/packages/arch-tools#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LinearBits/linear-core.git",
+    "directory": "packages/arch-tools"
+  },
+  "bugs": {
+    "url": "https://github.com/LinearBits/linear-core/issues"
+  },
+  "linearbits": {
+    "kind": "lib",
+    "pack": false
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "src",
+    "!src/**/*.test.mjs"
+  ],
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./layers": "./src/lib/layers.mjs",
+    "./walkFiles": "./src/lib/walkFiles.mjs",
+    "./boundaries": "./src/gates/check-boundaries.mjs",
+    "./extension-isolation": "./src/gates/check-extension-isolation.mjs",
+    "./dead-css": "./src/gates/check-dead-css.mjs",
+    "./boot-imports": "./src/gates/check-boot-imports.mjs",
+    "./styles-charter": "./src/gates/check-styles-charter.mjs",
+    "./circular": "./src/gates/check-circular.mjs",
+    "./oss-proof": "./src/oss/check-oss-proof.mjs"
+  },
+  "scripts": {
+    "typecheck": "node --check src/index.mjs src/lib/*.mjs src/gates/*.mjs src/oss/*.mjs",
+    "lint": "npm run typecheck",
+    "test": "node --test src/gates/*.test.mjs"
+  }
+}

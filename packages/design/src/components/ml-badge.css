@@ -1,0 +1,23 @@
+.ml-badge {
+  /* Letters keep the host's (already legible) text color; the accent tints the frame. */
+  --ml-badge-tint: color-mix(in srgb, var(--accent, #6d5bd0) 60%, currentColor);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 1.35em;
+  padding: 0 0.32em;
+  border: 1px solid color-mix(in srgb, var(--ml-badge-tint) 60%, transparent);
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--ml-badge-tint) 16%, transparent);
+  color: var(--ml-badge-ink, inherit);
+  font-family: var(--mono, var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace));
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: help;
+  user-select: none;
+}

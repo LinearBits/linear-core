@@ -1,0 +1,1302 @@
+/**
+ * Feedback dialog styling. The `.lb-fb` tokens and the trigger live in
+ * feedbackLauncher.css, which the dialogs import first.
+ *
+ * Every colour resolves through the host app's design tokens (--surface, --text,
+ * --accent, …) with a literal fallback, so the widget inherits Pad, Jobs, Games,
+ * Company and Admin themes without any per-app configuration — and still renders
+ * correctly if it is ever mounted somewhere that has no token layer at all.
+ */
+
+/* -------------------------------------------------------------------- scrim */
+
+.lb-fb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, #05070d 62%, transparent);
+  backdrop-filter: blur(6px);
+  animation: lb-fb-fade 0.18s ease-out;
+}
+
+/* A capture of the feedback form covering the bug is the one screenshot nobody
+   wants. The dialog steps out of frame for the two frames the grab takes, and
+   stays inert so a stray click cannot land on the page underneath. */
+.lb-fb-scrim[data-capturing='true'] {
+  opacity: 0;
+  backdrop-filter: none;
+  /* Deliberately NOT pointer-events: none. The scrim is invisible for the grab,
+     not gone — dropping hit-testing would let a click land on the app underneath
+     and re-route it mid-capture, behind a dialog the reporter still has open. */
+  cursor: progress;
+  transition: opacity 0.1s linear;
+}
+
+@keyframes lb-fb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lb-fb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+}
+
+/* -------------------------------------------------------------------- panel */
+
+.lb-fb-panel {
+  position: relative;
+  display: flex;
+  width: min(540px, 100%);
+  max-height: min(88dvh, 720px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: var(--lb-fb-radius);
+  background: var(--lb-fb-surface);
+  box-shadow: var(--lb-fb-shadow);
+  animation: lb-fb-rise 0.3s var(--lb-fb-ease);
+}
+
+/* Accent hairline: the one piece of brand in an otherwise neutral surface. */
+.lb-fb-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--lb-fb-accent),
+    color-mix(in srgb, var(--lb-fb-accent) 30%, transparent)
+  );
+}
+
+.lb-fb-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px 9px;
+  border-bottom: 1px solid color-mix(in srgb, var(--lb-fb-border) 70%, transparent);
+}
+
+.lb-fb-header__mark {
+  display: grid;
+  height: 28px;
+  width: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--lb-fb-accent) 14%, transparent);
+  color: var(--lb-fb-accent);
+}
+
+.lb-fb-header__identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.lb-fb-header__identity h2 {
+  margin: 0;
+  color: var(--lb-fb-text);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.lb-fb-header__identity p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 2px 0 0;
+  color: var(--lb-fb-text-3);
+  font-size: 12px;
+}
+
+.lb-fb-close {
+  display: grid;
+  height: 30px;
+  width: 30px;
+  flex: none;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  transition: all 0.18s var(--lb-fb-ease);
+}
+
+.lb-fb-close:hover {
+  border-color: var(--lb-fb-border);
+  background: var(--lb-fb-surface-2);
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-close:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 2px;
+}
+
+.lb-fb-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 11px 13px 13px;
+  /* The triage grid lays itself out against the panel, not the viewport: the
+     operator dialog is the same component in a 600px modal and in a 340px
+     phone-width one, and a media query cannot tell those apart. */
+  container-type: inline-size;
+}
+
+/* Labels the form still owes a screen reader after the visual design folded
+   them into placeholders. */
+.lb-fb-sr {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ kind chooser */
+
+.lb-fb-label {
+  color: var(--lb-fb-text-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Five chips on one line. The old 3x2 card grid cost ~200px of height to say
+   what a row of chips says in 32 — on a dialog whose real subject is the words
+   underneath it. */
+.lb-fb-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lb-fb-kind {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 999px;
+  background: var(--lb-fb-surface);
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 0.2s var(--lb-fb-ease);
+}
+
+.lb-fb-kind__label {
+  white-space: nowrap;
+}
+
+.lb-fb-kind:hover {
+  border-color: color-mix(in srgb, var(--lb-fb-kind-tone, var(--lb-fb-accent)) 50%, transparent);
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-kind:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 2px;
+}
+
+.lb-fb-kind[aria-checked='true'] {
+  border-color: color-mix(in srgb, var(--lb-fb-kind-tone, var(--lb-fb-accent)) 70%, transparent);
+  background: color-mix(in srgb, var(--lb-fb-kind-tone, var(--lb-fb-accent)) 12%, transparent);
+  color: var(--lb-fb-text);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--lb-fb-kind-tone, var(--lb-fb-accent)) 22%, transparent);
+}
+
+.lb-fb-kind__icon {
+  color: var(--lb-fb-kind-tone, var(--lb-fb-accent));
+}
+
+/* ----------------------------------------------------------------- fields */
+
+/* One labelled control: severity, priority, status, area, rating. The label
+   sits inline and the control takes the rest, so a row of these costs ~30px
+   each instead of the ~52px a stacked label+control pair would. */
+.lb-fb-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lb-fb-field > .lb-fb-label {
+  flex: none;
+  width: 5.5rem;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.lb-fb-field > .lb-fb-segment,
+.lb-fb-field > .lb-fb-input,
+.lb-fb-field > .lb-fb-rating {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A whole question ("How badly does it hurt?") does not fit the label column,
+   and squeezing it there costs three cramped lines beside a one-line control. */
+.lb-fb-field[data-stacked='true'] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.lb-fb-field[data-stacked='true'] > .lb-fb-label {
+  width: auto;
+}
+
+/* The operator form's triage answers. One column while the panel is narrow —
+   four segmented controls side by side wrap into unreadable stripes — and two
+   from the width where each half still fits a whole button row. */
+.lb-fb-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+  /* Each cell sizes to its own control. Stretching would grow the Area select
+     to match whichever neighbour wrapped, leaving a select three times taller
+     than the text in it. */
+  align-items: start;
+}
+
+@container (min-width: 520px) {
+  .lb-fb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Inside the grid the label always goes above. Half a panel minus the inline
+   label column leaves ~180px for four segmented buttons, which wraps every one
+   of them onto a second row — so the stacked label costs 14px and saves 26. */
+.lb-fb-grid .lb-fb-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.lb-fb-grid .lb-fb-field > .lb-fb-label {
+  width: auto;
+}
+
+/* --------------------------------------------------------------- rating */
+
+.lb-fb-rating {
+  display: flex;
+  gap: 2px;
+}
+
+.lb-fb-rating__star {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  transition:
+    color 0.16s var(--lb-fb-ease),
+    transform 0.16s var(--lb-fb-ease);
+}
+
+.lb-fb-rating__star[aria-pressed='true'] {
+  color: var(--lb-fb-warn);
+}
+
+.lb-fb-rating__star:hover {
+  transform: translateY(-1px);
+}
+
+.lb-fb-rating__star:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 1px;
+}
+
+/* Wrapping rather than squeezing. Four fixed-share buttons in a ~390px panel
+   paint "AnnoyingBlocking" on top of each other; a second row is ugly for one
+   viewport band, an unreadable control is broken everywhere. */
+.lb-fb-segment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 999px;
+  background: var(--lb-fb-surface-2);
+}
+
+.lb-fb-segment button {
+  flex: 1 1 auto;
+  padding: 5px 10px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 0.18s var(--lb-fb-ease);
+}
+
+.lb-fb-segment button:hover {
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-segment button[aria-pressed='true'] {
+  background: var(--lb-fb-surface);
+  color: var(--lb-fb-text);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 12%));
+}
+
+.lb-fb-segment button[aria-pressed='true'][data-tone='high'] {
+  color: var(--lb-fb-warn);
+}
+
+.lb-fb-segment button[aria-pressed='true'][data-tone='critical'] {
+  color: var(--lb-fb-bad);
+}
+
+.lb-fb-segment button:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 1px;
+}
+
+/* ---------------------------------------------------------------- inputs */
+
+.lb-fb-input {
+  width: 100%;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: var(--lb-fb-radius-sm);
+  background: var(--lb-fb-surface-2);
+  color: var(--lb-fb-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  padding: 9px 11px;
+  transition:
+    border-color 0.18s var(--lb-fb-ease),
+    box-shadow 0.18s var(--lb-fb-ease);
+}
+
+.lb-fb-input--sm {
+  font-size: 12.5px;
+  padding: 7px 10px;
+}
+
+/* Summary and details are one thought. Framing them as a single titled composer
+   drops a label, a gap and a border versus two stacked fields — and reads the
+   way every issue tracker the reporter has already used does. */
+.lb-fb-compose {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: var(--lb-fb-radius-sm);
+  background: var(--lb-fb-surface-2);
+  transition:
+    border-color 0.18s var(--lb-fb-ease),
+    box-shadow 0.18s var(--lb-fb-ease);
+}
+
+.lb-fb-compose:focus-within {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 70%, transparent);
+  box-shadow: var(--lb-fb-focus-halo);
+}
+
+/* Without this, tabbing from Summary to Details produced a pixel-identical
+   dialog: the ring is on the wrapper, so only the caret moved. */
+.lb-fb-compose__subject:focus,
+.lb-fb-compose__message:focus {
+  background: color-mix(in srgb, var(--lb-fb-surface) 55%, transparent);
+}
+
+.lb-fb-compose[data-invalid='true'] {
+  border-color: color-mix(in srgb, var(--lb-fb-bad) 65%, transparent);
+}
+
+.lb-fb-compose__subject,
+.lb-fb-compose__message {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--lb-fb-text);
+  font-family: inherit;
+  outline: none;
+}
+
+.lb-fb-compose__subject {
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--lb-fb-border);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.lb-fb-compose__message {
+  min-height: 76px;
+  /* The extra bottom padding keeps the resize grip off the wrapper's 10px
+     corner radius, where it used to poke through the curve. */
+  padding: 8px 11px 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.lb-fb-compose__subject::placeholder,
+.lb-fb-compose__message::placeholder {
+  color: var(--lb-fb-text-3);
+  font-weight: 400;
+}
+
+.lb-fb-compose .lb-fb-counter {
+  padding: 0 11px 7px;
+}
+
+/* The composer's own action row: a template inserter on the left, the budget on
+   the right. Both live inside the field's border so they read as belonging to
+   the box they act on. */
+.lb-fb-compose__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 11px 7px;
+}
+
+.lb-fb-compose__tools .lb-fb-counter {
+  padding: 0;
+}
+
+.lb-fb-input::placeholder {
+  color: var(--lb-fb-text-3);
+}
+
+.lb-fb-input:focus {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 70%, transparent);
+  box-shadow: var(--lb-fb-focus-halo);
+}
+
+.lb-fb-counter {
+  align-self: flex-end;
+  color: var(--lb-fb-text-3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-fb-counter[data-over='true'] {
+  color: var(--lb-fb-bad);
+}
+
+/* Hidden from sight, not from a screen reader: see the note at its render site. */
+.lb-fb-counter[data-quiet='true'] {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lb-fb-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--lb-fb-text-2);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lb-fb-check input {
+  margin-top: 2px;
+  accent-color: var(--lb-fb-accent);
+}
+
+/* The consent box is disabled until an address is typed; without this it looked
+   and felt live and simply did nothing when clicked. */
+.lb-fb-check:has(input:disabled) {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.lb-fb-check__icon {
+  display: inline-block;
+  margin-right: 5px;
+  color: var(--lb-fb-text-3);
+  vertical-align: -2px;
+}
+
+/* ------------------------------------------------------------- attachments */
+
+/* Who is reporting, what rides along, and what they can add — one strip rather
+   than three separately-bordered blocks stacked down the dialog. */
+.lb-fb-attach {
+  border: 1px solid color-mix(in srgb, var(--lb-fb-border) 80%, transparent);
+  border-radius: var(--lb-fb-radius-sm);
+  background: color-mix(in srgb, var(--lb-fb-surface-2) 60%, transparent);
+}
+
+.lb-fb-attach__row + .lb-fb-attach__row {
+  border-top: 1px solid var(--lb-fb-border);
+}
+
+.lb-fb-attach__row {
+  padding: 9px 11px;
+}
+
+.lb-fb-attach__row--stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Corporate and university addresses pass 47 characters routinely, and neither
+   `.` nor `@` is a break opportunity in Chrome — without this the address runs
+   off the panel and puts a horizontal scrollbar across the whole body. */
+.lb-fb-identity {
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--lb-fb-text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lb-fb-identity__mark {
+  margin-top: 2px;
+  flex: none;
+  color: var(--lb-fb-good);
+}
+
+.lb-fb-identity strong {
+  color: var(--lb-fb-text);
+  font-weight: 650;
+}
+
+.lb-fb-identity__email {
+  color: var(--lb-fb-text-3);
+}
+
+/* ----------------------------------------------------------------- target */
+
+/* What the report is about. A quiet pill above the kinds: present enough to
+   notice, removable when the reporter's point turns out to be about something
+   else. */
+.lb-fb-target {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--lb-fb-accent) 35%, var(--lb-fb-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lb-fb-accent) 8%, var(--lb-fb-surface));
+  color: var(--lb-fb-text-2);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.lb-fb-target__type {
+  flex: none;
+  color: var(--lb-fb-text-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lb-fb-target__label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lb-fb-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-fb-target__remove {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+}
+
+.lb-fb-target__remove:hover {
+  background: color-mix(in srgb, var(--lb-fb-text) 8%, transparent);
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-target__remove:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------- screenshot */
+
+/*
+ * The preview is the feature's last line of defence, not decoration: the surface
+ * guard proves the frame came from a tab, and this is the only thing that shows
+ * the reporter WHAT was on that tab before it leaves their machine. At 74x46
+ * with `object-fit: cover` it showed the top eighth of the page and cropped the
+ * sides — you could not tell an open password manager from a lesson. Whole
+ * frame, wide enough to read, and clickable for full size.
+ */
+.lb-fb-shot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lb-fb-shot__frame {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 8px;
+  background: var(--lb-fb-surface);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.lb-fb-shot__frame:hover {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 55%, transparent);
+}
+
+.lb-fb-shot__frame:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 2px;
+}
+
+.lb-fb-shot__thumb {
+  display: block;
+  width: 100%;
+  max-height: 132px;
+  object-fit: contain;
+  object-position: top center;
+}
+
+.lb-fb-shot__row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.lb-fb-shot__meta {
+  flex: 1;
+  min-width: 0;
+  color: var(--lb-fb-text-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------- context disclosure */
+
+.lb-fb-context {
+  padding: 0;
+}
+
+.lb-fb-context__head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lb-fb-text-2);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+
+.lb-fb-context__head:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: -2px;
+}
+
+.lb-fb-context__summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-fb-context__chevron {
+  color: var(--lb-fb-text-3);
+  transition: transform 0.2s var(--lb-fb-ease);
+}
+
+.lb-fb-context__head[aria-expanded='true'] .lb-fb-context__chevron {
+  transform: rotate(90deg);
+}
+
+.lb-fb-context__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 11px 10px;
+  color: var(--lb-fb-text-3);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.lb-fb-context__detail span {
+  overflow-wrap: anywhere;
+}
+
+.lb-fb-context__toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-top: 1px solid var(--lb-fb-border);
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  font-size: 11.5px;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.lb-fb-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-top: 1px solid color-mix(in srgb, var(--lb-fb-border) 70%, transparent);
+  background: color-mix(in srgb, var(--lb-fb-surface-2) 45%, transparent);
+}
+
+.lb-fb-footer__hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: var(--lb-fb-text-3);
+  font-size: 11px;
+}
+
+.lb-fb-footer__hint kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 5px;
+  background: var(--lb-fb-surface);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+
+.lb-fb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 999px;
+  background: var(--lb-fb-surface);
+  color: var(--lb-fb-text-2);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all 0.18s var(--lb-fb-ease);
+}
+
+.lb-fb-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 45%, transparent);
+  color: var(--lb-fb-text);
+}
+
+.lb-fb-btn:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 2px;
+}
+
+.lb-fb-btn--primary {
+  border-color: transparent;
+  background: var(--lb-fb-accent);
+  color: var(--lb-fb-accent-contrast);
+}
+
+.lb-fb-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  color: var(--lb-fb-accent-contrast);
+}
+
+.lb-fb-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.lb-fb-btn--sm {
+  padding: 6px 12px;
+  font-size: 11.5px;
+}
+
+/* An anchor styled as a button ("Open in inbox") needs the text-decoration
+   reset a <button> never had. */
+a.lb-fb-btn {
+  text-decoration: none;
+}
+
+.lb-fb-spin {
+  animation: lb-fb-spin 0.9s linear infinite;
+}
+
+@keyframes lb-fb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------- reporter history */
+
+.lb-fb-muted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 18px 4px;
+  color: var(--lb-fb-text-3);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* After .lb-fb-muted, not before it: same specificity, so source order is the
+   whole difference between an inline hint and an 18px-padded empty state. */
+.lb-fb-muted--tight {
+  padding: 6px 0 0;
+  font-size: 11.5px;
+}
+
+/* 8: a refused capture is not progress. Tone it so the two are not one grey. */
+.lb-fb-muted--warn {
+  color: var(--lb-fb-warn);
+}
+
+.lb-fb-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-fb-history__row {
+  padding: 10px 12px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: var(--lb-fb-radius-sm);
+  background: color-mix(in srgb, var(--lb-fb-surface-2) 55%, transparent);
+}
+
+.lb-fb-history__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+
+.lb-fb-history__kind {
+  color: var(--lb-fb-text-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lb-fb-history__status {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lb-fb-good) 14%, transparent);
+  color: var(--lb-fb-good);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Still-open reports read as in-flight, not as a finished outcome. */
+.lb-fb-history__status[data-open='true'] {
+  background: color-mix(in srgb, var(--lb-fb-accent) 14%, transparent);
+  color: var(--lb-fb-accent);
+}
+
+.lb-fb-history__ref {
+  margin-left: auto;
+  color: var(--lb-fb-text-3);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 10.5px;
+}
+
+.lb-fb-history__subject {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--lb-fb-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.lb-fb-history__about {
+  overflow-wrap: anywhere;
+  margin: 2px 0 0;
+  color: var(--lb-fb-text-3);
+  font-size: 11.5px;
+}
+
+.lb-fb-history__resolution {
+  overflow-wrap: anywhere;
+  margin: 6px 0 0;
+  padding-left: 9px;
+  border-left: 2px solid color-mix(in srgb, var(--lb-fb-good) 45%, transparent);
+  color: var(--lb-fb-text-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* "We answered you" — the one state where the reporter has something waiting. */
+.lb-fb-history__flag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lb-fb-warn) 16%, transparent);
+  color: var(--lb-fb-warn);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lb-fb-history__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 7px;
+}
+
+.lb-fb-history__row[data-expanded='true'] {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 45%, transparent);
+}
+
+/* ---------------------------------------------------------------- thread */
+
+.lb-fb-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed color-mix(in srgb, var(--lb-fb-border) 80%, transparent);
+}
+
+/* Ours and theirs, told apart by the edge marker rather than by side: a chat
+   layout inside a 12px-tall list row reads as noise, and alignment alone is
+   invisible to anyone reading this with a screen reader anyway. */
+.lb-fb-thread__msg {
+  padding: 7px 9px;
+  border-left: 2px solid var(--lb-fb-border);
+  border-radius: 0 var(--lb-fb-radius-sm) var(--lb-fb-radius-sm) 0;
+  background: color-mix(in srgb, var(--lb-fb-surface) 60%, transparent);
+}
+
+.lb-fb-thread__msg[data-role='operator'] {
+  border-left-color: color-mix(in srgb, var(--lb-fb-accent) 65%, transparent);
+}
+
+.lb-fb-thread__who {
+  color: var(--lb-fb-text-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lb-fb-thread__msg p {
+  overflow-wrap: anywhere;
+  margin: 3px 0 0;
+  color: var(--lb-fb-text-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.lb-fb-thread__compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.lb-fb-thread__compose textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+}
+
+/* ------------------------------------------------------ operator variant */
+
+/* The task form asks four more questions than the reporter one, and they are
+   the kind that read as a grid. The extra 60px is what turns that grid from
+   one column into two. */
+.lb-fb-panel[data-variant='operator'] {
+  width: min(600px, 100%);
+}
+
+/* Which queue the task is about to land in, stated in the header rather than
+   discovered from a checkbox halfway down the form. */
+.lb-fb-queue {
+  align-self: center;
+  flex: none;
+  padding: 3px 9px;
+  border: 1px solid var(--lb-fb-border);
+  border-radius: 999px;
+  color: var(--lb-fb-text-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lb-fb-queue[data-internal='true'] {
+  border-color: color-mix(in srgb, var(--lb-fb-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--lb-fb-accent) 12%, transparent);
+  color: var(--lb-fb-accent);
+}
+
+.lb-fb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lb-fb-error .lb-fb-link {
+  color: inherit;
+  text-decoration-color: currentcolor;
+}
+
+.lb-fb-link:hover {
+  color: var(--lb-fb-accent);
+}
+
+.lb-fb-link:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 2px;
+}
+
+.lb-fb-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--lb-fb-bad) 35%, transparent);
+  border-radius: var(--lb-fb-radius-sm);
+  background: color-mix(in srgb, var(--lb-fb-bad) 10%, transparent);
+  color: var(--lb-fb-bad);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lb-fb-error__icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* ---------------------------------------------------------------- success */
+
+/* .lb-fb-panel is overflow:hidden with a max-height, so a view that is a direct
+   child of it cannot scroll. On a landscape phone this clipped its own Done
+   button — and focus was then moved to a control nobody could reach. */
+.lb-fb-success {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 28px 22px 24px;
+  text-align: center;
+}
+
+.lb-fb-success__mark {
+  display: grid;
+  height: 54px;
+  width: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lb-fb-good) 15%, transparent);
+  color: var(--lb-fb-good);
+  animation: lb-fb-pop 0.42s var(--lb-fb-ease);
+}
+
+@keyframes lb-fb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.lb-fb-success p {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--lb-fb-text-3);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.lb-fb-success__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.lb-fb-reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 13px;
+  border: 1px dashed color-mix(in srgb, var(--lb-fb-accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lb-fb-accent) 8%, transparent);
+  color: var(--lb-fb-text);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.lb-fb-reference button {
+  display: grid;
+  height: 24px;
+  width: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lb-fb-text-3);
+  cursor: pointer;
+}
+
+.lb-fb-reference button:hover {
+  color: var(--lb-fb-accent);
+}
+
+.lb-fb-reference button:focus-visible {
+  outline: 2px solid var(--lb-fb-focus);
+  outline-offset: 1px;
+}
+
+@media (max-width: 560px) {
+  /* The label is what tells a reporter "Improvement" from "Idea". Hiding it left
+     five unlabelled glyphs as the form's primary control on the surface where
+     reporting is most likely — and `title` does not exist on touch. The chips
+     wrap to a second row instead. */
+  .lb-fb-kind {
+    padding: 8px 10px;
+  }
+
+  .lb-fb-severity {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  /* A keyboard chord is the wrong thing to promise a thumb, and at 375px it
+     wrapped onto two lines and grew the footer. The "Your reports" link that
+     shares this slot for a signed-in reporter stays. */
+  .lb-fb-footer__chord {
+    display: none;
+  }
+}
+
+/* Touch: every control the reporter has to hit gets a real target. Measured
+   before this, the severity buttons were 27px tall and the close button 30px. */
+@media (pointer: coarse) {
+  .lb-fb-kind,
+  .lb-fb-segment button {
+    min-height: 40px;
+  }
+
+  .lb-fb-close {
+    height: 40px;
+    width: 40px;
+  }
+
+  .lb-fb-btn {
+    min-height: 44px;
+  }
+
+  .lb-fb-check {
+    padding: 5px 0;
+  }
+
+  .lb-fb-link {
+    min-height: 32px;
+    align-items: center;
+  }
+}
+
+/* Motion is decoration here; the widget must stay usable without it. */
+@media (prefers-reduced-motion: reduce) {
+  .lb-fb-scrim,
+  .lb-fb-panel,
+  .lb-fb-success__mark {
+    animation: none;
+  }
+
+  .lb-fb-kind,
+  .lb-fb-btn,
+  .lb-fb-compose,
+  .lb-fb-scrim[data-capturing='true'],
+  .lb-fb-context__chevron {
+    transition: none;
+  }
+}

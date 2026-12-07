@@ -1,0 +1,94 @@
+/* Design Tooltip — bundled with the component (not theme.css) so every
+   consumer gets the hide/position rules even on routes that never load the
+   deferred studio/canvas chrome sheet (e.g. Scenes, Map). */
+.design-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+.design-tooltip__bubble {
+  position: absolute;
+  z-index: 60;
+  pointer-events: none;
+  visibility: hidden;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 3px);
+  background: var(--tooltip-bg, color-mix(in srgb, var(--surface) 88%, transparent));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  font-size: var(--fs-xs, 0.75rem);
+  line-height: 1.2;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.15),
+    var(--shadow-md);
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0s;
+  /* Hidden bubbles must not occupy scrollable-overflow space: a bubble poking
+     past the edge of an overflow-x:auto/hidden ancestor (transport bar, canvas
+     stage) makes it scrollable, and any focus then scroll-jacks the chrome
+     sideways. Collapse the hidden box to nothing; hover restores it. */
+  width: 0;
+  height: 0;
+  padding: 0;
+  border-width: 0;
+  overflow: hidden;
+}
+.design-tooltip:hover .design-tooltip__bubble,
+.design-tooltip:has(:focus-visible) .design-tooltip__bubble {
+  visibility: visible;
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.3s;
+  width: max-content;
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  border-width: 1px;
+}
+.design-tooltip__bubble--top {
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+}
+.design-tooltip__bubble--bottom {
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+}
+.design-tooltip__bubble--left {
+  right: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+}
+.design-tooltip__bubble--right {
+  left: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+}
+/* Portaled bubbles live on document.body — escape overflow/isolate ancestors. */
+.design-tooltip__bubble--portal {
+  position: fixed;
+  z-index: 400;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  translate: none;
+  visibility: visible;
+  width: max-content;
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  border-width: 1px;
+  overflow: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .design-tooltip__bubble {
+    transition: none;
+  }
+}
