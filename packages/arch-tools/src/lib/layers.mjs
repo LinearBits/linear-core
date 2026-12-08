@@ -25,7 +25,7 @@ export const UNIVERSAL_LAYERS = ['styles', 'assets'];
 
 /**
  * Home of product UI verticals by domain: `src/surfaces/<domain>/<surface>/`.
- * Sealed apps (`platform/admin`, `career/jobs`) are listed in `SEALED_APPS`;
+ * Sealed apps (`platform/admin`) are listed in `SEALED_APPS`;
  * remaining domain surfaces participate in slice boundaries as peer presentation
  * slices mapped through `SURFACE_SLICE_DIRS`.
  */
@@ -367,6 +367,7 @@ export const LIB_MODULES = [
   'export',
   'hooks',
   'integrations',
+  'jobsPlatform',
   'mastery',
   'memory',
   'navigation',
@@ -455,168 +456,99 @@ export const FORBIDDEN_COMPONENT_MODULES = {
  * Re-seed with: `node scripts/gates/check-boundaries.mjs --print-slice-edges`
  */
 export const SHELL_SLICE_EDGES = [
-  // Landing analytics reads plan state to hide a paid pitch during a billing outage.
-  'analytics -> billing',
   'analytics -> pages',
-  // The atlas uses the landing CTA component for its navigation link.
   'atlas -> home',
-  'auth -> billing',
-  'auth -> chrome',
   'auth -> home',
-  'auth -> learn/plans',
-  'auth -> learn/tokens',
   'auth -> legal',
-  'auth -> profile',
   'billing -> auth',
-  // Shared content mark on plan cards.
   'billing -> brand',
-  'billing -> chrome',
   'billing -> config',
-  'billing -> home',
-  'billing -> interview',
-  'billing -> learn/dashboard', // Upgrade lede names the interview saved on this device.
   'billing -> learn/interview-setup',
-  'billing -> learn/premium',
   'billing -> learn/tokens',
-  // /subscribed offers to finish the first-room walk when checkout started mid-onboarding.
   'billing -> onboarding',
   'browse -> billing',
   'browse -> learn/marks',
-  'browse -> learn/mobile',
   'browse -> learn/premium',
   'browse -> learn/problems',
   'browse -> sync',
   'calendly -> auth',
-  'calendly -> chrome',
   'calendly -> collab',
-  'calendly -> routing', // Route flag gates for the Jobs scheduler handoff.
   'canvas -> auth',
-  'canvas -> board', // Shared board state for interview canvas controls.
+  'canvas -> board',
   'canvas -> chrome',
   'canvas -> collab',
   'canvas -> design',
   'canvas -> interview',
-  'canvas -> learn/studio',
-  'canvas -> panels',
-  'canvas -> realtime', // Role type for collaborative node interaction.
+  'canvas -> realtime',
   'canvas -> settings',
-  'canvas -> workspace',
   'chrome -> auth',
   'chrome -> billing',
   'chrome -> feedback',
-  'chrome -> home',
   'chrome -> learn/data-structures',
-  'chrome -> learn/map',
   'chrome -> learn/marks',
   'chrome -> learn/plans',
   'chrome -> learn/premium',
-  'chrome -> learn/studio',
-  'chrome -> learn/tour', // Replay the guided Learn tour from navigation.
-  // Try free room (landing header CTA) opens Two Sum with the welcome dock.
+  'chrome -> learn/tour',
   'chrome -> onboarding',
-  'chrome -> routing',
   'chrome -> search',
   'chrome -> sync',
   'chrome -> workspace',
-  'collab -> board', // Synchronize board state with collaborator presence.
-  'collab -> canvas',
-  'collab -> interview',
-  'collab -> panels',
+  'collab -> board',
   'collab -> realtime',
-  // The company portal uses the landing CTA.
   'company -> home',
-  // The referrals flag is published into the sign-up claim, which cannot read a hook.
   'config -> auth',
-  'config -> learn/studio',
   'consent -> legal',
   'credentials -> learn/certifications',
-  'dojo -> auth',
   'dojo -> billing',
-  'dojo -> chrome',
-  // Duel exit action reuses the landing page's CTA link.
   'dojo -> home',
   'dojo -> learn/premium',
   'dojo -> learn/tokens',
-  'dojo -> vim',
-  // Circled brief terms reuse the problem-panel scratch ring.
-  'dojo -> panels',
-  // Recall dialogs vote with the shared reaction bar.
-  'dojo -> reactions',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'dojo -> learn/tour',
-  // Duel results CTA opens the free room (Two Sum + welcome dock) through the free-room seam.
   'dojo -> onboarding',
+  'dojo -> reactions',
   'experiments -> canvas',
-  'experiments -> interview',
   'experiments -> learn/map',
   'experiments -> learn/memory-scenes',
   'experiments -> panels',
   'experiments -> sync',
   'feedback -> auth',
   'feedback -> config',
-  // The Help route is the seeded CMS page plus the refund dialog preset.
   'help -> pages',
   'home -> billing',
   'home -> chrome',
   'home -> config',
-  'home -> interview',
   'home -> legal',
-  'home -> pages',
-  // Every Try free room CTA opens Two Sum through the free-room seam.
   'home -> onboarding',
-  // Landing tiles hide when their route's feature flag is off (same gate table as the router).
-  'home -> routing',
-  'interview -> auth',
+  'home -> pages',
   'interview -> article-studio',
+  'interview -> auth',
   'interview -> billing',
-  // Interview Canvas uses the shared board store and rendering kit.
   'interview -> board',
-  'interview -> canvas',
   'interview -> chrome',
   'interview -> collab',
-  // Scene Book cards on the Ideas board read the book index (lazy import).
-  'interview -> learn/scenes',
-  // Study canvas room cards use the problem page's published room inventory.
   'interview -> learn/memory-room',
   'interview -> learn/premium',
-  // A problem's study canvas: Quick Scratch for the scratch card, the relation
-  // glyphs for the similar card, and the doodle explainers (lazy chunks).
-  'interview -> learn/scratch',
+  'interview -> learn/scenes',
   'interview -> learn/similar',
-  'interview -> learn/studio',
   'interview -> learn/tokens',
+  'interview -> learn/tour',
   'interview -> panels',
-  'interview -> realtime', // Interview presence and collaboration state.
-  // Interview console and Collaboration Hub read/seed prep from the persisted Resume Studio store.
+  'interview -> realtime',
   'interview -> resume',
   'interview -> sync',
-  // The board resumes the same persisted session as Studio.
-  'interview -> workspace',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
-  'interview -> learn/tour',
-  // A Free AI coach taster (ai_requests above 0) is reported by the run-quota probe.
   'learn/ai -> learn/premium',
-  // Analytics gates review numbers behind the memorization entitlement, as the
-  // dashboard does, and reuses its suite, certificates, pulse, and tag cloud.
-  // Ecosystem pulse on the analytics page shows live interview room counts and creates study boards.
+  'learn/analytics -> billing',
   'learn/analytics -> interview',
-  // Saved AI Coach guidance library formats coach actions and timestamps with aiCoachPresentation.
   'learn/analytics -> learn/ai',
   'learn/analytics -> learn/dashboard',
   'learn/analytics -> learn/premium',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'learn/analytics -> learn/tour',
   'learn/certifications -> auth',
-  'learn/certifications -> chrome',
-  'learn/certifications -> learn/dashboard',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'learn/certifications -> learn/tour',
-  'learn/courses -> billing', // Plan-lock chips on locked course items.
-  'learn/courses -> browse', // Track colours tint each course.
-  'learn/courses -> chrome', // Courses group under the sidebar's sections.
-  'learn/courses -> learn/map', // Item status, locks and up-next come from the course graph.
-  'learn/courses -> learn/marks', // Lesson and problem marks label each material.
-  'learn/courses -> learn/mobile', // Problem mnemonic glyphs on item cards.
+  'learn/courses -> billing',
+  'learn/courses -> browse',
+  'learn/courses -> chrome',
+  'learn/courses -> learn/marks',
   'learn/courses -> sync',
   'learn/dashboard -> auth',
   'learn/dashboard -> billing',
@@ -628,83 +560,53 @@ export const SHELL_SLICE_EDGES = [
   'learn/dashboard -> learn/premium',
   'learn/dashboard -> learn/problems',
   'learn/dashboard -> learn/tokens',
-  'learn/dashboard -> learn/tour', // Dashboard starts and resumes the guided tour.
-  'learn/dashboard -> profile',
-  // Command Center Career & Collaboration card reads ATS score and seeds mock interview prep from Resume Studio.
+  'learn/dashboard -> learn/tour',
   'learn/dashboard -> resume',
-  // Command Center Career & Collaboration card checks ROUTE_FLAG_GATES before linking to gated routes.
-  'learn/dashboard -> routing',
-  // Data-structure pages use the shared content mark.
   'learn/data-structures -> brand',
-  'learn/data-structures -> learn/memory-room', // Shared room art and problem cues.
+  'learn/data-structures -> learn/memory-room',
   'learn/hub -> learn/premium',
   'learn/hub -> learn/studio',
-  'learn/hub -> routing',
   'learn/hub -> sync',
   'learn/hub -> workspace',
   'learn/interview-setup -> learn/dashboard',
-  'learn/interview-setup -> onboarding', // Daily-minute chips from the first-run walk.
+  'learn/interview-setup -> onboarding',
   'learn/map -> auth',
   'learn/map -> billing',
   'learn/map -> chrome',
-  'learn/map -> learn/courses', // The Courses route renders the dashboard and course pages.
+  'learn/map -> learn/courses',
   'learn/map -> learn/data-structures',
   'learn/map -> learn/marks',
-  // The course header carries the course discussion.
   'learn/map -> learn/orbit',
   'learn/map -> learn/premium',
   'learn/map -> learn/public-problems',
   'learn/map -> panels',
-  'learn/map -> routing',
   'learn/map -> sync',
+  'learn/marks -> learn/orbit',
   'learn/memory-alphabet -> brand',
-  'learn/memory-alphabet -> chrome',
-  'learn/memory-language -> chrome',
   'learn/memory-language -> brand',
-  'learn/memory-language -> routing',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'learn/memory-language -> learn/tour',
-  'learn/memory-room -> chrome',
   'learn/memory-room -> brand',
+  'learn/memory-room -> chrome',
   'learn/memory-room -> config',
-  // Room character descriptions reuse the city's canonical cast summary.
   'learn/memory-room -> home',
-  // Staff-only room controls (info, platform default, staff panel) mount in the room dialog.
-  'learn/memory-room -> learn/operator',
   'learn/memory-room -> learn/premium',
-  'learn/memory-room -> learn/studio',
-  // The study plate shares the Scene Book's authored photo overlay.
-  'learn/memory-room -> learn/scenes',
-  // A locked room re-reads the wallet from the same token hook the spend uses.
-  'learn/memory-room -> learn/tokens',
   'learn/memory-rooms -> billing',
   'learn/memory-rooms -> brand',
-  'learn/memory-rooms -> chrome',
-  // The house walk loads room override mirrors only when this page mounts.
   'learn/memory-rooms -> config',
   'learn/memory-rooms -> learn/memory-room',
-  // The house console shows the staff room info button.
   'learn/memory-rooms -> learn/operator',
   'learn/memory-rooms -> learn/orbit',
   'learn/memory-rooms -> learn/premium',
-  // House plates share the Scene Book's authored photo overlay.
-  'learn/memory-rooms -> learn/scenes',
-  'learn/memory-rooms -> learn/studio',
-  // The house strip opens the shared scratch drawer.
-  'learn/memory-rooms -> learn/scratch',
+  'learn/memory-rooms -> learn/problems',
   'learn/memory-rooms -> learn/tokens',
-  'learn/memory-rooms -> learn/tour', // Room visit advances the guided tour.
-  // A room door opens the problem's replay dialog.
+  'learn/memory-rooms -> learn/tour',
   'learn/memory-rooms -> panels',
-  // The house page prefetches its own content chunk through the route loader.
-  'learn/memory-rooms -> routing',
-  'learn/memory-scenes -> learn/memory-room',
   'learn/memory-scenes -> brand',
+  'learn/memory-scenes -> learn/memory-room',
   'learn/memory-scenes -> learn/studio',
-  'learn/mind-maps -> chrome',
   'learn/mind-maps -> brand',
-  'learn/mind-maps -> learn/memory-room', // Mind map links resolve room cues.
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
+  'learn/mind-maps -> chrome',
+  'learn/mind-maps -> learn/memory-room',
   'learn/mind-maps -> learn/tour',
   'learn/mind-maps -> sync',
   'learn/mobile -> brand',
@@ -713,94 +615,66 @@ export const SHELL_SLICE_EDGES = [
   'learn/mobile -> dojo',
   'learn/mobile -> learn/data-structures',
   'learn/mobile -> learn/marks',
-  // Save/Tags masthead chips share the Comments orb-tool plate + CSS.
-  'learn/marks -> learn/orbit',
   'learn/mobile -> learn/plans',
   'learn/mobile -> learn/premium',
   'learn/mobile -> learn/problems',
   'learn/mobile -> learn/scenes',
   'learn/mobile -> learn/studio',
   'learn/notes -> learn/problems',
-  // The problem staff panel lists every room, published or not, to publish and pin them.
   'learn/operator -> learn/memory-room',
-  'learn/pattern-verse -> chrome',
-  'learn/pattern-verse -> brand',
-  // Orbit (reactions + comments) uses the character face on every electron (profile).
-  'learn/orbit -> profile',
-  // The discussion card and the room bar draw the same vote chips as scenes.
   'learn/orbit -> reactions',
+  'learn/pattern-verse -> brand',
   'learn/plans -> auth',
   'learn/plans -> billing',
-  // The plan header carries the shared Add to board button.
-  'learn/plans -> chrome',
   'learn/plans -> interview',
   'learn/plans -> learn/orbit',
   'learn/plans -> learn/premium',
   'learn/plans -> learn/problems',
   'learn/plans -> learn/scratch',
-  'learn/plans -> learn/studio',
   'learn/plans -> learn/tokens',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'learn/plans -> learn/tour',
   'learn/premium -> auth',
-  'learn/premium -> chrome', // A plan-walled route keeps its tab title.
   'learn/premium -> billing',
   'learn/premium -> config',
   'learn/premium -> learn/tokens',
-  'learn/premium -> panels',
-  // The verified badge starts the public verification mirror on first mount.
+  'learn/problems -> canvas',
   'learn/problems -> config',
+  'learn/problems -> dojo',
+  'learn/problems -> learn/premium',
+  'learn/problems -> learn/tokens',
   'learn/public-problems -> billing',
-  'learn/public-problems -> chrome',
-  // The public gallery drops Memory Language links when that flag is off.
   'learn/public-problems -> config',
-  // The public problem page carries the share control (Phase 5 growth loop).
-  'learn/public-problems -> learn/share',
   'learn/public-problems -> learn/problems',
-  // The public problem page opens the shared scratch drawer.
-  'learn/public-problems -> learn/scratch',
-  'learn/public-problems -> routing',
-  // Scene recall checks billing before it offers a paid room.
+  'learn/public-problems -> learn/share',
   'learn/scenes -> billing',
-  'learn/scenes -> book', // Scene Book uses the shared page frame.
+  'learn/scenes -> book',
   'learn/scenes -> brand',
   'learn/scenes -> chrome',
-  'learn/scenes -> learn/memory-room', // Scene cards reuse room art.
+  'learn/scenes -> learn/memory-room',
   'learn/scenes -> learn/premium',
-  'learn/scenes -> learn/tokens',
-  'learn/scenes -> routing',
   'learn/scenes -> learn/share',
-  // Similar problems reuses the room walk, lock chip, and orbit trigger styling.
-  'learn/similar -> billing',
-  'learn/similar -> learn/memory-room',
-  'learn/similar -> learn/memory-rooms',
-  'learn/similar -> learn/mobile',
-  'learn/similar -> learn/orbit',
-  'learn/similar -> learn/premium',
-  // Similar approach comparison renders constraint chips with ProblemBoundChip.
-  'learn/similar -> panels',
-  'learn/similar -> sync',
-  'learn/scratch -> auth',
+  'learn/scenes -> learn/tokens',
   'learn/scratch -> article-studio',
-  'learn/scratch -> chrome',
-  // A whiteboard scratch draws on the interview board's native surface.
+  'learn/scratch -> auth',
   'learn/scratch -> interview',
   'learn/scratch -> learn/marks',
-  // My rooms lists only paintings the problem plate still publishes.
   'learn/scratch -> learn/memory-room',
   'learn/scratch -> learn/notes',
-  // A locked catalog item blocks the scratch run the same way the studio does.
   'learn/scratch -> learn/premium',
-  // Scratch runs lesson snippets through the shared lesson run session.
   'learn/scratch -> learn/studio',
-  // A code scratch shows the same case console as the Run page.
-  'learn/scratch -> panels',
-  'learn/scratch -> routing', // The pad's chunk placeholder is the route skeleton.
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'learn/scratch -> learn/tour',
+  'learn/scratch -> panels',
+  'learn/similar -> billing',
+  'learn/similar -> learn/marks',
+  'learn/similar -> learn/memory-room',
+  'learn/similar -> learn/memory-rooms',
+  'learn/similar -> learn/orbit',
+  'learn/similar -> learn/premium',
+  'learn/similar -> panels',
+  'learn/similar -> sync',
   'learn/studio -> auth',
   'learn/studio -> billing',
-  'learn/studio -> book', // Lesson and notebook pages use the book shell.
+  'learn/studio -> book',
   'learn/studio -> brand',
   'learn/studio -> browse',
   'learn/studio -> canvas',
@@ -808,175 +682,112 @@ export const SHELL_SLICE_EDGES = [
   'learn/studio -> collab',
   'learn/studio -> config',
   'learn/studio -> dojo',
-  'learn/studio -> extensions', // Masthead action slots render extension views in ExtensionFrame.
+  'learn/studio -> extensions',
   'learn/studio -> interview',
   'learn/studio -> learn/ai',
-  'learn/studio -> learn/hub',
   'learn/studio -> learn/marks',
   'learn/studio -> learn/memory-room',
-  'learn/studio -> learn/memory-scenes',
-  // The notebook problem masthead mounts the staff controls on the provenance row.
   'learn/studio -> learn/operator',
   'learn/studio -> learn/orbit',
   'learn/studio -> learn/plans',
   'learn/studio -> learn/premium',
   'learn/studio -> learn/problems',
   'learn/studio -> learn/scenes',
-  // Notebook problem pages open the shared scratch drawer.
-  'learn/studio -> learn/scratch',
-  // The problem page opens the similar-problems dialog.
   'learn/studio -> learn/similar',
-  'learn/studio -> learn/tokens',
+  'learn/studio -> learn/tour',
   'learn/studio -> panels',
   'learn/studio -> sync',
-  'learn/studio -> routing', // Lesson loading paints the route loader's lesson skeleton.
-  'learn/studio -> workspace', // The problem bar renders the workspace animation variant control.
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
-  'learn/studio -> learn/tour',
-  'learn/submissions -> panels',
-  'learn/tech -> chrome',
-  'learn/tech -> routing',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'learn/tech -> learn/tour',
-  // Token balance copy reads the plan so an outage does not look like an empty wallet.
-  'learn/tokens -> billing',
-  'learn/tour -> learn/dashboard',
   'legal -> pages',
-  'onboarding -> billing',
   'onboarding -> learn/dashboard',
-  // The welcome dock rings the problem page tour's anchors and stands its tour down.
   'onboarding -> learn/tour',
-  'pages -> chrome',
-  'pages -> routing',
   'panels -> auth',
   'panels -> billing',
-  'panels -> board', // Panel bodies read their board node context.
-  'panels -> book', // Problem panels use the book masthead.
+  'panels -> board',
+  'panels -> book',
   'panels -> canvas',
   'panels -> collab',
   'panels -> config',
   'panels -> design',
   'panels -> dojo',
-  'panels -> extensions', // Extension panel bodies render inside an ExtensionFrame.
-  'panels -> interview',
+  'panels -> extensions',
   'panels -> learn/ai',
-  'panels -> learn/map',
   'panels -> learn/marks',
   'panels -> learn/memory-room',
   'panels -> learn/memory-scenes',
   'panels -> learn/mind-maps',
   'panels -> learn/mobile',
-  // Problem headers mount the staff controls.
   'panels -> learn/operator',
+  'panels -> learn/orbit',
   'panels -> learn/plans',
   'panels -> learn/premium',
   'panels -> learn/problems',
-  'panels -> learn/review', // Review state drives the panel recall affordance.
+  'panels -> learn/review',
   'panels -> learn/scenes',
-  // Problem chrome opens the shared scratch drawer.
-  'panels -> learn/scratch',
-  // The book masthead opens the similar-problems dialog.
-  'panels -> learn/similar',
   'panels -> learn/studio',
   'panels -> learn/submissions',
   'panels -> learn/tokens',
-  // The book masthead (panels) hosts the orbit trigger beside the tag tool.
-  'panels -> learn/orbit',
-  // Problem surfaces vote with the shared reaction bar.
-  'panels -> reactions',
-  // The replay dialog records its frames with the workspace runtime.
-  'panels -> sync',
-  'panels -> workspace',
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'panels -> learn/tour',
+  'panels -> reactions',
+  'panels -> sync',
   'profile -> auth',
   'profile -> billing',
   'profile -> calendly',
-  'profile -> chrome',
   'profile -> config',
   'profile -> feedback',
   'profile -> home',
   'profile -> interview',
-  'profile -> learn/dashboard',
   'profile -> learn/plans',
   'profile -> learn/premium',
-  'profile -> settings',
-  // The referral card shares the learner's own code.
   'profile -> learn/share',
-  'profile -> routing', // The profile loader is the route skeleton, not a spinner card.
-  // Page tour: spreads a data-tour anchor on this screen (attribute only, no UI).
   'profile -> learn/tour',
-  'realtime -> auth', // Collaboration joins use the current account.
-  'routing -> auth',
+  'profile -> settings',
+  'realtime -> auth',
   'routing -> article-studio',
+  'routing -> atlas',
+  'routing -> auth',
   'routing -> billing',
   'routing -> calendly',
   'routing -> chrome',
-  'routing -> content',
+  'routing -> company',
   'routing -> credentials',
   'routing -> dojo',
+  'routing -> editorial',
+  'routing -> embed',
   'routing -> experiments',
-  'routing -> extensions', // `/ext/...` pages are served by the extension page route.
-  'routing -> home',
-  'routing -> interview',
-  'routing -> learn/analytics',
-  'routing -> learn/certifications',
-  'routing -> learn/dashboard',
-  'routing -> learn/map',
-  'routing -> learn/memory-alphabet',
-  'routing -> learn/memory-language',
-  'routing -> learn/memory-rooms',
-  'routing -> learn/mind-maps',
-  'routing -> learn/mobile',
-  'routing -> learn/pattern-verse',
-  'routing -> learn/plans',
-  'routing -> learn/premium', // Plan-gated routes wrap their page in the lazy FeaturePlanGate.
-  'routing -> learn/public-problems',
-  'routing -> learn/scenes',
-  'routing -> learn/scratch',
-  'routing -> learn/studio', // A cold studio deep link warms its problem book at boot (dynamic import).
-  'routing -> learn/tech',
+  'routing -> extensions',
   'routing -> help',
+  'routing -> home',
+  'routing -> integrations',
+  'routing -> interview',
+  'routing -> learn/certifications',
+  'routing -> learn/memory-language',
+  'routing -> learn/mobile',
+  'routing -> learn/premium',
+  'routing -> learn/scenes',
+  'routing -> learn/studio',
+  'routing -> learn/tech',
   'routing -> legal',
-  'routing -> onboarding',
+  'routing -> marketing',
   'routing -> pages',
   'routing -> profile',
   'routing -> rooms-studio',
-  'routing -> search',
-  'routing -> workspace',
-  // The route registry lazily loads these standalone page slices.
-  'routing -> atlas',
-  'routing -> company',
-  'routing -> editorial',
-  'routing -> embed',
-  'routing -> integrations',
-  'routing -> marketing',
   'routing -> showcase',
   'routing -> tools',
-  'search -> billing', // Search results apply catalog access rules.
-  'search -> chrome',
-  'search -> extensions', // Global Search mounts extension commands and search providers.
+  'search -> billing',
+  'search -> extensions',
   'search -> learn/marks',
   'search -> learn/premium',
   'search -> learn/problems',
-  'search -> panels',
-  'search -> routing',
   'search -> workspace',
   'settings -> auth',
-  // Export storage is shown only where Jobs is open (the `jobs` flag).
   'settings -> config',
-  // Integration settings follow the coach preview access gate.
-  'settings -> extensions', // Settings tabs from extensions render inside an ExtensionFrame.
+  'settings -> extensions',
   'settings -> learn/ai',
-  // Settings sections reuse the Profile section chrome (CardHeader, IconChip).
-  'settings -> profile',
   'sync -> auth',
-  'sync -> interview',
   'sync -> learn/memory-language',
   'sync -> learn/memory-room',
-  'sync -> learn/plans',
   'sync -> learn/premium',
-  // The Blindspot tool uses the landing CTA component for its navigation link.
   'tools -> home',
   'vim -> dojo',
   'workspace -> canvas',
@@ -986,8 +797,6 @@ export const SHELL_SLICE_EDGES = [
   'workspace -> learn/premium',
   'workspace -> learn/studio',
   'workspace -> panels',
-  'workspace -> routing', // The workspace loader is the route skeleton, not a spinner card.
-  'workspace -> search',
 ];
 
 /**
@@ -1083,37 +892,6 @@ export const SEALED_APPS = {
     // Registers lazy workbenches across admin/modules.
     compositionRoots: ['shell/adminRegistry.tsx'],
     pureSubLayers: {},
-  },
-  // The Jobs module (`/jobs`: board, hub, résumé studio, employer workspace).
-  jobs: {
-    root: 'surfaces/career/jobs',
-    alias: '@jobs',
-    label: 'the Jobs module',
-    hint: 'see canOpenJobs in src/lib/adminAccess.ts and src/lib/navigation/jobsRoute.ts',
-    universal: ['styles'],
-    layerAllow: {
-      'jobsPaths.ts': [],
-      design: [],
-      lib: ['jobsPaths.ts', 'design'],
-      store: ['jobsPaths.ts', 'design', 'lib'],
-      platform: ['jobsPaths.ts', 'design', 'lib', 'store'],
-      hooks: ['jobsPaths.ts', 'design', 'lib', 'store', 'platform'],
-      components: ['jobsPaths.ts', 'design', 'lib', 'store', 'platform', 'hooks'],
-      shell: ['jobsPaths.ts', 'design', 'lib', 'store', 'platform', 'hooks', 'components'],
-      'JobsApp.tsx': [
-        'jobsPaths.ts',
-        'design',
-        'lib',
-        'store',
-        'platform',
-        'hooks',
-        'components',
-        'shell',
-      ],
-    },
-    // Guest-to-cloud sign-in migrator.
-    compositionRoots: ['store/guestPersistence/migrateGuestData.ts'],
-    pureSubLayers: { design: ['shell', 'store'] },
   },
 };
 
@@ -1308,4 +1086,77 @@ export function checkRelocatedModules({ relocated = RELOCATED_MODULES, importers
     }
   }
   return { violations, problems };
+}
+
+/**
+ * Bidirectional slice pairs (`A <-> B` where both `A -> B` and `B -> A` exist
+ * in `SHELL_SLICE_EDGES`), keyed by lexicographically sorted `'a <-> b'` with
+ * recorded non-test importing file counts `{ aToB, bToA }`.
+ *
+ * Shrink-only: `check-slice-cycles.mjs` fails on any new bidirectional pair,
+ * on growth in either direction (`measured > recorded`), on stale pairs once
+ * one direction is broken, and when a side shrinks without lowering this table.
+ */
+export const SHELL_SLICE_BIDIRECTIONAL_DEBT = {
+  'learn/studio <-> panels': { aToB: 10, bToA: 29 },
+};
+
+/**
+ * Judges bidirectional pairs in `SHELL_SLICE_EDGES` against `SHELL_SLICE_BIDIRECTIONAL_DEBT`
+ * and optional measured `edgeFileCounts` (`{ [edge]: count }`).
+ *
+ * @param {{
+ *   edges?: string[],
+ *   debt?: Record<string, { aToB: number, bToA: number }>,
+ *   edgeFileCounts?: Record<string, number>,
+ * }} [input]
+ */
+export function checkBidirectionalSliceEdges({
+  edges = SHELL_SLICE_EDGES,
+  debt = SHELL_SLICE_BIDIRECTIONAL_DEBT,
+  edgeFileCounts,
+} = {}) {
+  const edgeSet = new Set(edges);
+  const livePairs = new Map();
+  for (const edge of edgeSet) {
+    const [a, b] = edge.split(' -> ');
+    if (!a || !b) continue;
+    if (a < b && edgeSet.has(`${b} -> ${a}`)) {
+      livePairs.set(`${a} <-> ${b}`, { a, b });
+    }
+  }
+
+  const newPairs = [];
+  const problems = [];
+
+  for (const pairKey of [...livePairs.keys()].sort()) {
+    if (!Object.hasOwn(debt, pairKey)) {
+      const { a, b } = livePairs.get(pairKey);
+      newPairs.push({
+        pair: pairKey,
+        aToB: edgeFileCounts?.[`${a} -> ${b}`] ?? null,
+        bToA: edgeFileCounts?.[`${b} -> ${a}`] ?? null,
+      });
+    }
+  }
+
+  for (const [pairKey, recorded] of Object.entries(debt)) {
+    const live = livePairs.get(pairKey);
+    if (!live) {
+      problems.push({ pair: pairKey, kind: 'stale', recorded, measured: null });
+      continue;
+    }
+    if (!edgeFileCounts) continue;
+    const measured = {
+      aToB: edgeFileCounts[`${live.a} -> ${live.b}`] ?? 0,
+      bToA: edgeFileCounts[`${live.b} -> ${live.a}`] ?? 0,
+    };
+    if (measured.aToB > recorded.aToB || measured.bToA > recorded.bToA) {
+      problems.push({ pair: pairKey, kind: 'grew', recorded, measured });
+    } else if (measured.aToB < recorded.aToB || measured.bToA < recorded.bToA) {
+      problems.push({ pair: pairKey, kind: 'shrank', recorded, measured });
+    }
+  }
+
+  return { newPairs, problems };
 }

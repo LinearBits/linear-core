@@ -1,14 +1,46 @@
 export {
   buildForbiddenMap,
   buildSubLayerForbiddenMap,
+  checkBidirectionalSliceEdges,
   checkLayerOrder,
   checkRelocatedModules,
   layerCycleGroups,
   LAYER_ALLOW,
   LAYER_CYCLE_EXCEPTIONS,
   RELOCATED_MODULES,
+  SHELL_SLICE_BIDIRECTIONAL_DEBT,
 } from './lib/layers.mjs';
 export { walkFiles } from './lib/walkFiles.mjs';
+export {
+  SOURCE_EXTS,
+  extractSpecifiers,
+  findImportCycles,
+  isTestFile,
+  packageBaseName,
+  resolveLocalImport,
+  stripCommentsPreserveLines,
+  toPosix,
+  walkSources,
+} from './lib/graph.mjs';
+export {
+  DEFAULT_HOST_IMPORT_PREFIXES,
+  checkMarkdownLinks,
+  checkMemberMetadata,
+  checkRatchetEntries,
+  checkRootScriptLoc,
+  countLoc,
+  isProhibitedHostImport,
+} from './gates/monorepo.mjs';
+export {
+  evaluateFileSizeRatchet,
+  isExcludedFromFileSizeRatchet,
+  measureProductionFileLines,
+  runFileSizeGate,
+} from './gates/check-file-size.mjs';
+export {
+  measureSliceEdgeFileCounts,
+  runSliceCyclesGate,
+} from './gates/check-slice-cycles.mjs';
 export { runBoundariesGate } from './gates/check-boundaries.mjs';
 export {
   extensionImportViolations,

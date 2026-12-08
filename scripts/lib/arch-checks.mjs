@@ -1,122 +1,26 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { MONOREPO_ROOT, discoverPackages } from './packages.mjs';
+import { join, relative } from 'node:path';
 import {
   extractSpecifiers,
   findImportCycles,
+  packageBaseName,
   resolveLocalImport,
   toPosix,
   walkSources,
-} from './import-graph.mjs';
+} from '@linearbits/arch-tools/graph';
+import {
+  checkMarkdownLinks,
+  checkMemberMetadata,
+  checkRootScriptLoc,
+  isProhibitedHostImport,
+} from '@linearbits/arch-tools/monorepo';
+import { MONOREPO_ROOT, discoverPackages } from './packages.mjs';
 
 export { extractSpecifiers, findImportCycles };
 
 const EXPECTED_REPO_URL = 'git+https://github.com/LinearBits/linear-core.git';
 const EXPECTED_BUGS_URL = 'https://github.com/LinearBits/linear-core/issues';
 const MAX_ROOT_SCRIPT_LOC = 300;
-const HOST_IMPORT_PREFIXES = ['@/', '@erp/', '@job/', '@linearbits/web'];
-
-function isProhibitedHostImport(spec) {
-  return HOST_IMPORT_PREFIXES.some((prefix) => spec.startsWith(prefix));
-}
-
-function packageBaseName(spec) {
-  return spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
-}
-
-function checkMarkdownLinks(rootDir, relFile, violations) {
-  const abs = join(rootDir, relFile);
-  if (!existsSync(abs)) return;
-  const text = readFileSync(abs, 'utf8');
-  for (const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
-    const rawTarget = match[1].trim();
-    if (!rawTarget || rawTarget.startsWith('#') || /^(?:https?:|mailto:)/i.test(rawTarget)) {
-      continue;
-    }
-    const target = rawTarget.split('#')[0].split('?')[0].trim();
-    if (!target) continue;
-    if (!existsSync(resolve(dirname(abs), target))) {
-      violations.push(`[docs] ${relFile}: broken local link '${target}'`);
-    }
-  }
-}
-
-function checkPackageMetadata(entry, { rootLicense, lockfile, violations }) {
-  const { slug, dir, relDir, packageName, version, hasBuild, pkg } = entry;
-  const expectedName = `@linearbits/${slug}`;
-
-  if (packageName !== expectedName) {
-    violations.push(
-      `[metadata] ${relDir}/package.json name is ${JSON.stringify(packageName)} (expected ${JSON.stringify(expectedName)})`,
-    );
-  }
-  if (pkg.license !== 'MIT') {
-    violations.push(
-      `[metadata] ${relDir}/package.json license is ${JSON.stringify(pkg.license)} (expected "MIT")`,
-    );
-  }
-  if (pkg.linearbits?.kind !== 'lib' || pkg.linearbits?.pack !== false) {
-    violations.push(
-      `[metadata] ${relDir}/package.json must declare linearbits = { kind: "lib", pack: false }`,
-    );
-  }
-  if (!pkg.exports?.['.']) {
-    violations.push(`[metadata] ${relDir}/package.json must declare exports["."]`);
-  }
-  const requiredFiles = hasBuild ? ['LICENSE', 'README.md', 'dist'] : ['LICENSE', 'README.md', 'src'];
-  for (const req of requiredFiles) {
-    if (!Array.isArray(pkg.files) || !pkg.files.includes(req)) {
-      violations.push(`[metadata] ${relDir}/package.json files must include "${req}"`);
-    }
-  }
-  if (
-    pkg.repository?.type !== 'git' ||
-    pkg.repository?.url !== EXPECTED_REPO_URL ||
-    pkg.repository?.directory !== relDir
-  ) {
-    violations.push(
-      `[metadata] ${relDir}/package.json repository must point to ${EXPECTED_REPO_URL} (directory: ${relDir})`,
-    );
-  }
-  if (pkg.bugs?.url !== EXPECTED_BUGS_URL) {
-    violations.push(`[metadata] ${relDir}/package.json bugs.url must be ${EXPECTED_BUGS_URL}`);
-  }
-
-  for (const section of ['dependencies', 'devDependencies']) {
-    for (const [dep, spec] of Object.entries(pkg[section] ?? {})) {
-      if (String(spec).startsWith('file:')) {
-        violations.push(
-          `[deps] ${relDir}/package.json ${section}.${dep} uses local file spec (${spec}); use npm workspaces instead`,
-        );
-      }
-    }
-  }
-
-  if (existsSync(join(dir, 'dev-packs'))) {
-    violations.push(`[layout] ${relDir}/dev-packs must not exist (internal packages resolve via workspaces)`);
-  }
-  if (existsSync(join(dir, 'package-lock.json'))) {
-    violations.push(
-      `[layout] ${relDir}/package-lock.json must not exist (use root package-lock.json)`,
-    );
-  }
-
-  const pkgLicensePath = join(dir, 'LICENSE');
-  if (!existsSync(pkgLicensePath)) {
-    violations.push(`[license] ${relDir}/LICENSE missing (required in published npm tarballs)`);
-  } else if (rootLicense && !readFileSync(pkgLicensePath).equals(rootLicense)) {
-    violations.push(`[license] ${relDir}/LICENSE drifted from root LICENSE`);
-  }
-
-  if (lockfile) {
-    const lockedVersion = lockfile.packages?.[relDir]?.version;
-    if (lockedVersion !== version) {
-      violations.push(
-        `[lockfile] package-lock.json packages["${relDir}"].version (${lockedVersion}) does not match package.json (${version})`,
-      );
-    }
-  }
-}
 
 function checkPackageImports(rootDir, entry, siblingPackageNames, pkgGraph, violations) {
   const { dir, relDir, packageName, dependencies, peerDependencies } = entry;
@@ -141,7 +45,7 @@ function checkPackageImports(rootDir, entry, siblingPackageNames, pkgGraph, viol
     for (const spec of allSpecs) {
       if (spec.startsWith('./') || spec.startsWith('../')) {
         const resolved = resolveLocalImport(file, spec, dir);
-        if (resolved.escapesPkg) {
+        if (resolved.escapesBoundary) {
           violations.push(`[boundary] ${fromRel} escapes package directory ${relDir}: '${spec}'`);
         } else if (resolved.unresolved) {
           violations.push(`[resolve] ${fromRel}: unresolved local import '${spec}'`);
@@ -197,18 +101,23 @@ export function checkMonorepoArchitecture(rootDir = MONOREPO_ROOT) {
 
   checkMarkdownLinks(rootDir, 'README.md', violations);
   checkMarkdownLinks(rootDir, 'CONTRIBUTING.md', violations);
-
-  for (const scriptFile of walkSources(join(rootDir, 'scripts'))) {
-    const rel = toPosix(relative(rootDir, scriptFile));
-    const loc = readFileSync(scriptFile, 'utf8').trimEnd().split('\n').length;
-    if (loc > MAX_ROOT_SCRIPT_LOC) {
-      violations.push(`[size] ${rel}: ${loc} LOC exceeds ${MAX_ROOT_SCRIPT_LOC} limit`);
-    }
-  }
+  checkRootScriptLoc(rootDir, { maxLoc: MAX_ROOT_SCRIPT_LOC, violations });
 
   let totalSourceFiles = 0;
   for (const entry of packages) {
-    checkPackageMetadata(entry, { rootLicense, lockfile, violations });
+    checkMemberMetadata(entry, {
+      expectedName: `@linearbits/${entry.slug}`,
+      expectedLicense: 'MIT',
+      expectedKind: 'lib',
+      expectedPack: false,
+      expectedExports: ['.'],
+      requiredFiles: entry.hasBuild ? ['LICENSE', 'README.md', 'dist'] : ['LICENSE', 'README.md', 'src'],
+      expectedRepoUrl: EXPECTED_REPO_URL,
+      expectedBugsUrl: EXPECTED_BUGS_URL,
+      rootLicense,
+      lockfile,
+      violations,
+    });
     checkMarkdownLinks(rootDir, `${entry.relDir}/README.md`, violations);
     totalSourceFiles += checkPackageImports(
       rootDir,
