@@ -150,7 +150,14 @@ export function BillingUsagePage({
   const [selectedLedgerMeter, setSelectedLedgerMeter] = useState<string>(
     surface === 'learn' ? 'sandbox_runs' : 'job_applies',
   );
-  const [usageData, setUsageData] = useState<BillingUsageResponse | null>(null);
+  // Keyed like purchase history: a failed fetch for another account or meter
+  // used to leave the previous ledger (and its CSV export) under the new label.
+  const usageKey = `${accountKey}\n${selectedLedgerMeter}\n${surface ?? ''}`;
+  const [usage, setUsage] = useState<{ key: string; data: BillingUsageResponse | null }>({
+    key: '',
+    data: null,
+  });
+  const usageData = usage.key === usageKey ? usage.data : null;
   const [loadingLedger, setLoadingLedger] = useState(false);
   const [purchaseFilter, setPurchaseFilter] = useState<'all' | 'paid' | 'refunded'>('all');
   const portalBusy = portalBusyFor === audience;
@@ -215,7 +222,7 @@ export function BillingUsagePage({
     setLoadingLedger(true);
     void loadUsage(selectedLedgerMeter, surface)
       .then((res) => {
-        if (alive && res) setUsageData(res);
+        if (alive && res) setUsage({ key: usageKey, data: res });
       })
       .finally(() => {
         if (alive) setLoadingLedger(false);
@@ -223,7 +230,7 @@ export function BillingUsagePage({
     return () => {
       alive = false;
     };
-  }, [selectedLedgerMeter, surface, accountKey]);
+  }, [selectedLedgerMeter, surface, accountKey, usageKey]);
 
   const entitlementsByKey = useMemo(() => {
     const map = new Map<string, EntitlementDef>();

@@ -206,6 +206,37 @@ describe('BillingUsagePage product filters', () => {
     expect(pending.fetchBillingPurchases).toHaveBeenCalledTimes(2);
   });
 
+  it('drops the usage ledger when the next account has none to show', async () => {
+    pending.fetchBillingUsage.mockReset().mockResolvedValueOnce({
+      meters: {},
+      ledger: [{ id: 'l1', reason: 'u1-ledger-row', delta: -1, created_at: '2026-01-01T00:00:00Z' }],
+    } as never);
+    pending.fetchBillingUsage.mockResolvedValue(null);
+    const loaded = async (profileId: string) => {
+      await act(async () => {
+        for (const resolve of pending.me.splice(0)) resolve({ ...ME, profile_id: profileId });
+        for (const resolve of pending.catalog.splice(0)) resolve(CATALOG);
+      });
+    };
+    const view = render(
+      <EntitlementsProvider profile={{ id: 'u1' }} isAnonymous={false}>
+        <BillingUsagePage />
+      </EntitlementsProvider>,
+    );
+    await loaded('u1');
+    expect(await screen.findByText('u1-ledger-row')).toBeTruthy();
+
+    view.rerender(
+      <EntitlementsProvider profile={{ id: 'u2' }} isAnonymous={false}>
+        <BillingUsagePage />
+      </EntitlementsProvider>,
+    );
+    await loaded('u2');
+    await waitFor(() => expect(pending.fetchBillingUsage).toHaveBeenCalledTimes(2));
+    await act(async () => {});
+    expect(screen.queryByText('u1-ledger-row')).toBeNull();
+  });
+
   it('ignores an earlier account purchase response after a switch', async () => {
     let finishFirst!: (rows: Array<Record<string, unknown>>) => void;
     pending.fetchBillingPurchases

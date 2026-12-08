@@ -57,7 +57,9 @@ export function initialsOf(name: string): string {
     .split(/[\s._-]+/)
     .filter(Boolean);
   if (words.length === 0) return '?';
-  const first = words[0]?.[0] ?? '';
-  const second = words.length > 1 ? (words[1]?.[0] ?? '') : (words[0]?.[1] ?? '');
+  // By code point: indexing UTF-16 split an emoji or 𝓐 into a lone surrogate.
+  const firstWord = [...(words[0] ?? '')];
+  const first = firstWord[0] ?? '';
+  const second = words.length > 1 ? ([...(words[1] ?? '')][0] ?? '') : (firstWord[1] ?? '');
   return `${first}${second}`.toUpperCase();
 }

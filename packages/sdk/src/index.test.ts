@@ -57,6 +57,8 @@ describe('@linearbits/sdk unified module contract', () => {
     expect(moduleNeedsWorkspace(mod)).toBe(false);
     expect(hueForCategory(mod.category)).toBe('cyan');
     expect(initialsOf('Nile Coffee Co')).toBe('NC');
+    expect(initialsOf('🍕 Pizza Co')).toBe('🍕P');
+    expect(initialsOf('𝓐lice')).toBe('𝓐L');
   });
 
   it('defaults workspace ERP modules with entities to workspace scope and [id] backend code', () => {

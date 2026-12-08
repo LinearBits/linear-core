@@ -206,9 +206,12 @@ export function safeExternalBillingUrl(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
+  // Judged as the browser resolves it: URL parsing drops tabs and newlines, so
+  // "/\t/evil.example" is the protocol-relative "//evil.example".
+  const probe = trimmed.replace(/[\u0000-\u0020\u007f]/g, '');
   if (
-    trimmed.startsWith('#') ||
-    (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\'))
+    probe.startsWith('#') ||
+    (probe.startsWith('/') && !probe.startsWith('//') && !probe.startsWith('/\\'))
   ) {
     return trimmed;
   }

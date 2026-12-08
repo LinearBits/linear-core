@@ -10,6 +10,7 @@ import {
   minPlanForFeature,
   normalizePlanId,
   planDisplayName,
+  safeExternalBillingUrl,
   planPayloadUnread,
 } from './helpers';
 import type { BillingMe, BillingPlan } from './types';
@@ -292,5 +293,16 @@ describe('misc', () => {
   it('contentKey and planDisplayName', () => {
     expect(contentKey('course', 'sys')).toBe('course:sys');
     expect(planDisplayName('pro', catalog)).toBe('Pro');
+  });
+});
+
+describe('safeExternalBillingUrl', () => {
+  it('refuses a path the browser resolves to another host', () => {
+    expect(safeExternalBillingUrl('/account/receipts')).toBe('/account/receipts');
+    expect(safeExternalBillingUrl('//evil.example/x')).toBeNull();
+    expect(safeExternalBillingUrl('/\t/evil.example/x')).toBeNull();
+    expect(safeExternalBillingUrl('/\n/evil.example/x')).toBeNull();
+    expect(safeExternalBillingUrl('/\r\\evil.example')).toBeNull();
+    expect(safeExternalBillingUrl('https://pay.example.com/r/1')).toBe('https://pay.example.com/r/1');
   });
 });
